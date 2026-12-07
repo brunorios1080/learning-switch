@@ -1,0 +1,18 @@
+READY ports=p1,p2,p3 aging=3s capacity=1024
+LEARN mac=02:00:00:00:00:0a port=p1
+FORWARD ingress=p1 src=02:00:00:00:00:0a dst=02:00:00:00:00:0b type=0x0800 decision=unknown-unicast egress=p2,p3
+LEARN mac=02:00:00:00:00:0b port=p2
+FORWARD ingress=p2 src=02:00:00:00:00:0b dst=02:00:00:00:00:0a type=0x0800 decision=known-unicast egress=p1
+FORWARD ingress=p1 src=02:00:00:00:00:0a dst=02:00:00:00:00:0b type=0x0800 decision=known-unicast egress=p2
+FORWARD ingress=p2 src=02:00:00:00:00:0b dst=02:00:00:00:00:0a type=0x0800 decision=known-unicast egress=p1
+AGE mac=02:00:00:00:00:0a port=p1
+AGE mac=02:00:00:00:00:0b port=p2
+LEARN mac=02:00:00:00:00:0a port=p1
+FORWARD ingress=p1 src=02:00:00:00:00:0a dst=02:00:00:00:00:0b type=0x0800 decision=unknown-unicast egress=p2,p3
+LEARN mac=02:00:00:00:00:0b port=p2
+FORWARD ingress=p2 src=02:00:00:00:00:0b dst=02:00:00:00:00:0a type=0x0800 decision=known-unicast egress=p1
+LEARN mac=02:00:00:00:00:0c port=p3
+FORWARD ingress=p3 src=02:00:00:00:00:0c dst=ff:ff:ff:ff:ff:ff type=0x0806 decision=broadcast egress=p1,p2
+FORWARD ingress=p2 src=02:00:00:00:00:0b dst=02:00:00:00:00:0c type=0x0806 decision=known-unicast egress=p3
+FORWARD ingress=p3 src=02:00:00:00:00:0c dst=02:00:00:00:00:0b type=0x0800 decision=known-unicast egress=p2
+FORWARD ingress=p2 src=02:00:00:00:00:0b dst=02:00:00:00:00:0c type=0x0800 decision=known-unicast egress=p3

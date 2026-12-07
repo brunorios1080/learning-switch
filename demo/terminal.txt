@@ -1,0 +1,76 @@
+Three-Port Learning Switch | Linux Ethernet lab
+UTC start: 2026-12-07T06:59:25Z
+Runtime: Python 3.12.16, Linux aarch64
+host-a via p1  02:00:00:00:00:0a  192.0.2.11/24
+host-b via p2  02:00:00:00:00:0b  192.0.2.12/24
+host-c via p3  02:00:00:00:00:0c  192.0.2.13/24
+Fabric ports (unnumbered):
+p1@if11          UP             
+p2@if11          UP             
+p3@if11          UP             
+
+Control | Host A probes B (ICMP ID 1000) with the switch stopped
+PING 192.0.2.12 (192.0.2.12) 56(84) bytes of data.
+
+--- 192.0.2.12 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+
+Cold table | Host A probes B (ICMP ID 1001)
+PING 192.0.2.12 (192.0.2.12) 56(84) bytes of data.
+64 bytes from 192.0.2.12: icmp_seq=1 ttl=64 time=0.477 ms
+
+--- 192.0.2.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.477/0.477/0.477/0.000 ms
+
+Warm table | Host A probes B again (ICMP ID 1002)
+PING 192.0.2.12 (192.0.2.12) 56(84) bytes of data.
+64 bytes from 192.0.2.12: icmp_seq=1 ttl=64 time=0.178 ms
+
+--- 192.0.2.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.178/0.178/0.178/0.000 ms
+
+Idle table | Wait for B to age out, then probe B (ICMP ID 1003)
+PING 192.0.2.12 (192.0.2.12) 56(84) bytes of data.
+64 bytes from 192.0.2.12: icmp_seq=1 ttl=64 time=1.60 ms
+
+--- 192.0.2.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.600/1.600/1.600/0.000 ms
+
+Broadcast | Host C discovers B with ARP, then probes it (ICMP ID 1004)
+PING 192.0.2.12 (192.0.2.12) 56(84) bytes of data.
+64 bytes from 192.0.2.12: icmp_seq=1 ttl=64 time=1.07 ms
+
+--- 192.0.2.12 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.067/1.067/1.067/0.000 ms
+
+p2: 0 packets dropped by kernel
+p3: 0 packets dropped by kernel
+
+Full capture at p2 (UTC, MAC headers included)
+reading from file /evidence/port-p2.pcap, link-type EN10MB (Ethernet), snapshot length 262144
+06:59:26.867413 02:00:00:00:00:0a > 02:00:00:00:00:0b, ethertype IPv4 (0x0800), length 98: 192.0.2.11 > 192.0.2.12: ICMP echo request, id 1001, seq 1, length 64
+06:59:26.867462 02:00:00:00:00:0b > 02:00:00:00:00:0a, ethertype IPv4 (0x0800), length 98: 192.0.2.12 > 192.0.2.11: ICMP echo reply, id 1001, seq 1, length 64
+06:59:26.869854 02:00:00:00:00:0a > 02:00:00:00:00:0b, ethertype IPv4 (0x0800), length 98: 192.0.2.11 > 192.0.2.12: ICMP echo request, id 1002, seq 1, length 64
+06:59:26.869866 02:00:00:00:00:0b > 02:00:00:00:00:0a, ethertype IPv4 (0x0800), length 98: 192.0.2.12 > 192.0.2.11: ICMP echo reply, id 1002, seq 1, length 64
+06:59:29.916326 02:00:00:00:00:0a > 02:00:00:00:00:0b, ethertype IPv4 (0x0800), length 98: 192.0.2.11 > 192.0.2.12: ICMP echo request, id 1003, seq 1, length 64
+06:59:29.916384 02:00:00:00:00:0b > 02:00:00:00:00:0a, ethertype IPv4 (0x0800), length 98: 192.0.2.12 > 192.0.2.11: ICMP echo reply, id 1003, seq 1, length 64
+06:59:29.921900 02:00:00:00:00:0c > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 192.0.2.12 tell 192.0.2.13, length 28
+06:59:29.921922 02:00:00:00:00:0b > 02:00:00:00:00:0c, ethertype ARP (0x0806), length 42: Reply 192.0.2.12 is-at 02:00:00:00:00:0b, length 28
+06:59:29.922296 02:00:00:00:00:0c > 02:00:00:00:00:0b, ethertype IPv4 (0x0800), length 98: 192.0.2.13 > 192.0.2.12: ICMP echo request, id 1004, seq 1, length 64
+06:59:29.922375 02:00:00:00:00:0b > 02:00:00:00:00:0c, ethertype IPv4 (0x0800), length 98: 192.0.2.12 > 192.0.2.13: ICMP echo reply, id 1004, seq 1, length 64
+
+Full capture at p3 (UTC, MAC headers included)
+reading from file /evidence/port-p3.pcap, link-type EN10MB (Ethernet), snapshot length 262144
+06:59:26.867473 02:00:00:00:00:0a > 02:00:00:00:00:0b, ethertype IPv4 (0x0800), length 98: 192.0.2.11 > 192.0.2.12: ICMP echo request, id 1001, seq 1, length 64
+06:59:29.916398 02:00:00:00:00:0a > 02:00:00:00:00:0b, ethertype IPv4 (0x0800), length 98: 192.0.2.11 > 192.0.2.12: ICMP echo request, id 1003, seq 1, length 64
+06:59:29.921658 02:00:00:00:00:0c > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 192.0.2.12 tell 192.0.2.13, length 28
+06:59:29.922081 02:00:00:00:00:0b > 02:00:00:00:00:0c, ethertype ARP (0x0806), length 42: Reply 192.0.2.12 is-at 02:00:00:00:00:0b, length 28
+06:59:29.922101 02:00:00:00:00:0c > 02:00:00:00:00:0b, ethertype IPv4 (0x0800), length 98: 192.0.2.13 > 192.0.2.12: ICMP echo request, id 1004, seq 1, length 64
+06:59:29.922658 02:00:00:00:00:0b > 02:00:00:00:00:0c, ethertype IPv4 (0x0800), length 98: 192.0.2.12 > 192.0.2.13: ICMP echo reply, id 1004, seq 1, length 64
+
+PASS: switch-off control, learning, selective forwarding, aging, and ARP broadcast.
